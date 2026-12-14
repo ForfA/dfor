@@ -10,6 +10,7 @@
 
 body {
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--bg) radial-gradient(ellipse at 50% 45%, var(--bg-hi), var(--bg) 70%) fixed;
   color: var(--fg);
   font: clamp(14px, 1.45vw, 22px) / 1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -40,6 +41,7 @@ body::after {
 
 main {
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   place-items: center;
   padding: 2em;
@@ -48,6 +50,7 @@ main {
 .term { position: relative; }
 
 h1 {
+  /* --chars must equal the character count of .typed; the .06em in --cell must equal the letter-spacing below */
   --chars: 14;
   --cell: calc(1ch + .06em);
   font-size: 2.6em;
@@ -93,7 +96,7 @@ nav img {
   filter: drop-shadow(0 0 5px var(--glow));
 }
 nav a:is(:hover, :focus-visible) {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--fg);
   box-shadow: 0 0 14px var(--glow), inset 0 0 8px var(--glow);
 }
@@ -115,7 +118,7 @@ footer {
   right: 2.2em;
   bottom: 1.6em;
   font-size: .75em;
-  opacity: .6;
+  opacity: .8;
 }
 
 @keyframes type { from { clip-path: inset(-1em 100% -1em -1em); } to { clip-path: inset(-1em 0 -1em -1em); } }
@@ -137,5 +140,5 @@ footer {
 }
 
 @media (max-width: 640px) {
-  h1 { font-size: 1.8em; }
+  h1 { font-size: min(1.8em, 7vw); }
 }
