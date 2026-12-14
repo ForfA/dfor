@@ -1,0 +1,144 @@
+:root {
+  --fg: #3bff8f;
+  --fg-dim: rgba(59, 255, 143, .5);
+  --glow: rgba(59, 255, 143, .45);
+  --bg: #021108;
+  --bg-hi: #06261a;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--bg) radial-gradient(ellipse at 50% 45%, var(--bg-hi), var(--bg) 70%) fixed;
+  color: var(--fg);
+  font: clamp(14px, 1.45vw, 22px) / 1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: .04em;
+  text-shadow: 0 0 1px var(--fg), 0 0 6px var(--glow), 0 0 16px var(--glow);
+  animation: flicker 5s infinite;
+}
+
+/* CRT overlays: ::before is the rolling bright band, ::after the scanlines and dark corners */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+}
+body::before {
+  inset: 0 0 auto;
+  height: 22%;
+  background: linear-gradient(transparent, var(--glow), transparent);
+  opacity: .07;
+  animation: roll 7s linear infinite;
+}
+body::after {
+  inset: 0;
+  background: repeating-linear-gradient(rgba(0, 0, 0, .32) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 12vmin rgba(0, 0, 0, .92), inset 0 0 3vmin rgba(0, 0, 0, .8);
+}
+
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2em;
+}
+
+.term { position: relative; }
+
+h1 {
+  /* --chars must equal the character count of .typed; the .06em in --cell must equal the letter-spacing below */
+  --chars: 14;
+  --cell: calc(1ch + .06em);
+  font-size: 2.6em;
+  font-weight: 400;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.typed {
+  display: inline-block;
+  animation: type 1.5s steps(var(--chars)) .15s backwards;
+}
+.caret {
+  display: inline-block;
+  width: .6em;
+  height: 1.05em;
+  margin-left: .08em;
+  vertical-align: -.12em;
+  background: var(--fg);
+  box-shadow: 0 0 8px var(--glow);
+  animation: follow 1.5s steps(var(--chars)) .15s backwards, blink 1s step-end infinite;
+}
+
+nav {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  gap: 2em;
+  margin-top: 2em;
+  animation: fade .5s 1.85s backwards;
+}
+nav a {
+  display: block;
+  padding: 6px;
+  border: 2px solid var(--fg-dim);
+  color: inherit;
+  text-decoration: none;
+}
+nav img {
+  display: block;
+  width: clamp(64px, 6vw, 104px);
+  height: auto;
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+nav a:is(:hover, :focus-visible) {
+  outline: 2px solid transparent;
+  border-color: var(--fg);
+  box-shadow: 0 0 14px var(--glow), inset 0 0 8px var(--glow);
+}
+.host {
+  position: absolute;
+  top: calc(100% + 1em);
+  right: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+  visibility: hidden;
+}
+nav a:is(:hover, :focus-visible) .host { visibility: visible; }
+/* hovering one icon unselects a keyboard-focused other */
+nav:has(a:hover) a:not(:hover) { border-color: var(--fg-dim); box-shadow: none; }
+nav:has(a:hover) a:not(:hover) .host { visibility: hidden; }
+
+footer {
+  position: fixed;
+  right: 2.2em;
+  bottom: 1.6em;
+  font-size: .75em;
+  opacity: .8;
+}
+
+@keyframes type { from { clip-path: inset(-1em 100% -1em -1em); } to { clip-path: inset(-1em 0 -1em -1em); } }
+@keyframes follow { from { transform: translateX(calc(var(--chars) * var(--cell) * -1)); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes roll { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: .97; }
+  48% { opacity: .9; }
+  49% { opacity: .98; }
+  80% { opacity: .96; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; }
+  body::before { display: none; }
+}
+
+@media (max-width: 640px) {
+  h1 { font-size: min(1.8em, 7vw); }
+}
